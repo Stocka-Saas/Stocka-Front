@@ -20,3 +20,4 @@ Abra http://localhost:5173. O Vite encaminha as chamadas da API para `http://127
 
 - Pelo backend, rode `npm run build` e aponte `FRONTEND_DIR` para `dist/` se estiver usando outro diretório de deploy.
 - Na Vercel, importe este repositório e mantenha **Root Directory** na raiz. Defina `BACKEND_URL` com a origem HTTPS do backend no Render. O arquivo `vercel.ts` usa esse valor para encaminhar a API e publica `dist/`. Se tiver acesso ao repositório do backend, consulte [o guia de deploy](https://github.com/Stocka-Saas/Stocka-Back/blob/main/CONFIGURAR-ENV.md#publicar-na-vercel-com-backend-no-render).
+- Sem `BACKEND_URL`, a Vercel pode publicar o site e as páginas públicas. Para ativar o login e as operações do painel, adicione a variável e faça um novo deploy.
