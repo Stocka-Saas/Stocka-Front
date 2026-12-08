@@ -1,0 +1,66 @@
+:root { color-scheme: light dark; --bg: #F6F7F9; --card: #fff; --ink: #151821; --ink3: #5D6474; --line: #E3E6EC; --link: #1E2F5E; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111214; --card: #1A1B1F; --ink: #EDEEF1; --ink3: #A2A8B6; --line: #2A2C33; --link: #9DB2F0; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: clamp(20px, 5vw, 40px); }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -.02em; }
+h2 { font-size: 18px; margin: 28px 0 8px; }
+a { color: var(--link); }
+.nav-legal {
+  --nav-hover: #EDF1F7;
+  --nav-atual: #E8EEFA;
+  --nav-contorno: #D7E2F8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+  font: 600 14px/1.2 'Geist', system-ui, sans-serif;
+}
+
+.nav-legal-documentos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.nav-legal a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--ink3);
+  text-decoration: none;
+}
+
+.nav-legal a svg { flex: none; }
+.nav-legal .nav-legal-voltar { background: var(--card); border-color: var(--line); color: var(--ink); }
+.nav-legal a[aria-current="page"] { background: var(--nav-atual); border-color: var(--nav-contorno); color: var(--link); }
+
+@media (hover: hover) {
+  .nav-legal a:not([aria-current="page"]):hover { background: var(--nav-hover); color: var(--ink); }
+}
+
+.nav-legal a:active { border-color: var(--link); }
+.nav-legal a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+@media (prefers-color-scheme: dark) {
+  .nav-legal { --nav-hover: #242836; --nav-atual: #252F49; --nav-contorno: #344568; }
+}
+
+@media (max-width: 380px) {
+  .nav-legal { gap: 8px; font-size: 13px; }
+  .nav-legal a { padding-inline: 8px; gap: 6px; }
+}
+.data { color: var(--ink3); font-size: 14px; margin: 0; }
+mark { background: #FFE9A8; color: #151821; padding: 0 4px; border-radius: 4px; }

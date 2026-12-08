@@ -1,0 +1,104 @@
+/* barras de rolagem escondidas em todo o sistema (a rolagem continua funcionando) */
+*{scrollbar-width:none !important}
+*::-webkit-scrollbar{display:none !important}
+:root{--azul:#1E2F5E;--vivo:#1063E9;--ink:#16171B;--ink2:#5F626B;--ink3:#9497A0;--campo:#F6F7F9;--linha:#E8E9ED;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;display:flex;background:#fff;color:var(--ink);font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--vivo);font-weight:500;text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--vivo);outline-offset:2px;border-radius:8px}
+.tela{flex:1;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;padding:10px;animation:sobe .5s var(--ease) both}
+@keyframes sobe{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.painel{position:relative;overflow:hidden;isolation:isolate;border-radius:24px;padding:48px;color:#fff;display:flex;flex-direction:column;background:linear-gradient(160deg,#14224A 0%,#1E2F5E 30%,#1B4FB8 62%,#12205A 100%)}
+.painel::before,.painel::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(40px)}
+.painel::before{width:80%;height:55%;left:-8%;top:6%;background:radial-gradient(closest-side,rgba(146,188,255,.75),transparent);animation:nuvem 14s ease-in-out infinite alternate}
+.painel::after{width:100%;height:70%;right:-30%;top:24%;background:radial-gradient(closest-side,rgba(64,180,255,.8),transparent);animation:nuvem 18s ease-in-out infinite alternate-reverse}
+@keyframes nuvem{from{transform:translate(0,0) scale(1)}to{transform:translate(8%,6%) scale(1.12)}}
+.marca{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;font-weight:600;font-size:18px;color:#fff}
+.marca:hover{text-decoration:none}
+.marca i{display:flex;width:34px;height:34px;border-radius:10px;background:#fff;align-items:center;justify-content:center}
+.chamada{margin-top:auto;padding-top:40px;width:100%;max-width:560px}
+.selo{display:inline-block;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.14);font-size:13px}
+.painel h2{margin:16px 0 0;font-size:clamp(28px,3.4vw,42px);line-height:1.08;letter-spacing:-.035em;font-weight:500}
+.painel p{margin:12px 0 0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.8);max-width:40ch}
+.cartoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:30px}
+.cartao{min-height:128px;border-radius:18px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.3;color:rgba(255,255,255,.75);transition:background-color .35s var(--ease),color .35s var(--ease)}
+.cartao b{width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500}
+.cartao.ativo{background:#fff;color:var(--ink);font-weight:500}
+.cartao.ativo b,.cartao.feito b{background:var(--vivo);border-color:var(--vivo);color:#fff}
+.cartoes.enfeite .cartao,.cartoes.enfeite .cartao b{transition:background-color .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease)}
+
+.lado{display:flex;flex-direction:column;justify-content:center;padding:36px 24px}
+.caixa-form{width:100%;max-width:360px;margin:0 auto}
+h1{margin:0;text-align:center;font-size:30px;font-weight:500;letter-spacing:-.03em;line-height:1.15}
+.sub{margin:10px 0 0;text-align:center;color:var(--ink2);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+form{margin:28px 0 0;display:flex;flex-direction:column;gap:18px}
+label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500}
+input,select{width:100%;height:50px;border-radius:12px;border:1px solid transparent;background:var(--campo);color:var(--ink);font:400 16px 'Geist',system-ui,sans-serif;padding:0 16px;transition:border-color .15s ease,background-color .15s ease}
+input::placeholder{color:var(--ink3)}
+input:focus,select:focus{border-color:var(--vivo);background:#fff;outline:none}
+.envolve{position:relative;display:block}
+.envolve input{padding-right:56px}
+.ver{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ink2);cursor:pointer}
+.certo{position:absolute;right:16px;top:50%;translate:0 -50%;width:18px;height:18px;color:#16A34A;opacity:0;transition:opacity .2s ease;pointer-events:none}
+.certo.on{opacity:1}
+.regras{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:-10px;font-size:12px;color:var(--ink3)}
+.regras span{transition:color .2s ease}
+.regras span.ok{color:#15803D;font-weight:500}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:52px;border-radius:12px;font:600 15px 'Geist',system-ui,sans-serif;cursor:pointer;border:1px solid transparent;transition:transform .16s var(--ease),background-color .15s ease,opacity .15s ease}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn-1{background:var(--azul);color:#fff}
+.btn-1:hover{background:#263A73}
+.btn-g{background:#fff;color:var(--ink);border-color:var(--linha)}
+.btn-g img{flex:none;object-fit:contain}
+.btn-g:hover{text-decoration:none;background:var(--campo)}
+.rodape{margin:16px 0 0;text-align:center;font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:10px}
+.link{border:0;background:none;color:var(--vivo);font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer;padding:0}
+.ou{display:flex;align-items:center;gap:16px;margin:22px 24px;font-size:13px;color:var(--ink2)}
+.ou::before,.ou::after{content:"";height:1px;background:var(--linha);flex:1}
+
+.toasts{position:fixed;right:20px;top:20px;z-index:80;display:flex;flex-direction:column;gap:10px;width:420px;max-width:calc(100vw - 40px);pointer-events:none}
+.ntf{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:14px 14px 14px 18px;border-radius:20px;border:1px solid rgba(255,255,255,.09);background:#1F1F22;color:#fff;box-shadow:0 14px 34px rgba(0,0,0,.35);animation:desce .35s var(--ease)}
+@keyframes desce{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+.ntf.erro{background:#351F22}
+.ntf svg{width:24px;height:24px;flex-shrink:0}
+.ntf div{flex:1;min-width:0;font-size:13px;line-height:1.4;color:rgba(255,255,255,.65)}
+.ntf strong{display:block;font-size:14px;color:#fff;font-weight:600}
+.ntf button{position:relative;overflow:hidden;flex-shrink:0;height:38px;padding:0 14px;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#fff;font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer}
+
+@media (max-width:860px){
+  .tela{display:flex;flex-direction:column;padding:8px;animation:none}
+  .painel{border-radius:22px;padding:20px}
+  .chamada{padding-top:22px}
+  .painel h2{font-size:24px}
+  .selo,.painel p,.cartoes.enfeite{display:none}
+  .cartoes{margin-top:16px;gap:8px}
+  .cartao{min-height:0;padding:10px;gap:8px;font-size:11px;border-radius:12px}
+  .lado{flex:1;justify-content:flex-start;padding:26px 14px calc(24px + env(safe-area-inset-bottom))}
+  .toasts{left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));width:auto;max-width:none}
+}
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark;--ink:#F1F0EE;--ink2:#B9B8B5;--ink3:#8F8E8B;--campo:#1E1E21;--linha:#2F2F32;--vivo:#7FA6FF}
+  body{background:#121213}
+  input:focus,select:focus{background:#232326}
+  .btn-1{background:#2C4A9E}
+  .btn-1:hover{background:#3657B2}
+  .btn-g{background:#1A1A1C}
+  .btn-g:hover{background:#232326}
+  .regras span.ok{color:#7FD6A0}
+  .cartao.ativo{color:#16171B}
+  .cartao.ativo b,.cartao.feito b{background:#1063E9;border-color:#1063E9}
+  .ntf{background:#2A2A2E}
+  .ntf.erro{background:#3D2225}
+}
+@media (prefers-reduced-motion:reduce){
+  .tela,.ntf,.painel::before,.painel::after{animation:none}
+  .cartoes.enfeite .cartao,.cartoes.enfeite .cartao b{transition:none}
+}
+
+/* a raiz do React não muda o layout da página */
+#root{display:contents}

@@ -1,0 +1,5 @@
+.aceite-termos{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:var(--ink2)}
+.aceite-termos input[type="checkbox"]{appearance:auto;width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;padding:0;cursor:pointer;accent-color:var(--vivo,#1E2F5E)}
+.aceite-termos input[type="checkbox"]:focus-visible{outline:2px solid var(--vivo,#1E2F5E);outline-offset:2px}
+.aceite-termos label{display:inline;cursor:pointer;font-weight:400}
+.aceite-termos a{color:var(--vivo,var(--ink));text-decoration:underline;text-underline-offset:2px}
