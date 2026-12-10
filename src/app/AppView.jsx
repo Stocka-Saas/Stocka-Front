@@ -2,6 +2,7 @@
 import { Fragment } from 'react';
 import { css } from '../lib/css.js';
 import AceiteTermos from '../conta/AceiteTermos.jsx';
+import PendingSkuOrders from './PendingSkuOrders.jsx';
 
 export default function AppView({ v }) {
   return (
@@ -2829,6 +2830,7 @@ export default function AppView({ v }) {
                       </button>
                     </div>
                     <div style={{ flex: '2.4 1 520px', display: 'flex', flexDirection: 'column', gap: '10px', minWidth: '0' }}>
+                      <PendingSkuOrders stores={v.pendingStores} products={v.skuProducts} onLink={v.linkPendingSku} onRetry={v.syncNow} />
                       <div
                         data-tour="int-canais"
                         style={{ background: 'var(--card)', border: '1px solid var(--line)', borderRadius: '8px', padding: '16px' }}

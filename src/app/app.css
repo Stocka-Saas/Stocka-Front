@@ -13,6 +13,18 @@ html,body{height:100%;margin:0}
 .barra-col:last-of-type .barra-valor{left:auto;right:0;transform:none}
 
 :root{--bg0:#DCDDDC;--bg1:#EDEEED;--line0:#E0E1DF;--chip:#E2E3E1;--card:#F7F7F6;--line:#E3E4E2;--soft:#ECEDEB;--track:#E8E9E7;--line2:#F0F1EF;--line3:#C9CAC8;--surf:#fff;--ink:#121212;--ink2:#5E5F5D;--ink3:#8C8D8B;--acct:#1E2F5E;--redBg:#FDE8E8;--redFg:#B42318;--orBg:#FFF1DB;--orFg:#8A4B00;--brBg:#E6EAF4;--brFg:#1E2F5E;--grBg:#E4F6EC;--grFg:#12703C}
+.sku-pending{padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:13px}
+.sku-pending-header,.sku-pending-line,.sku-pending form{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.sku-pending-header{justify-content:space-between}
+.sku-pending h2,.sku-pending h3{font-size:14px;margin:0}
+.sku-pending p,.sku-pending-line span{margin:4px 0;color:var(--ink2);overflow-wrap:anywhere}
+.sku-pending-store{margin-top:14px}
+.sku-pending details{margin-top:7px;padding:8px;border:1px solid var(--line);border-radius:6px}
+.sku-pending summary{cursor:pointer;overflow-wrap:anywhere}
+.sku-pending-line{margin-top:8px;overflow-wrap:anywhere}
+.sku-pending button,.sku-pending select{min-height:36px;max-width:100%;padding:4px 9px;border-radius:6px;font:inherit}
+.sku-pending button{border:0;background:#1E2F5E;color:#fff;cursor:pointer}
+.sku-pending select{border:1px solid var(--line);background:var(--surf);color:var(--ink)}
 html[data-theme=dark]{color-scheme:dark;--bg0:#0B0B0C;--bg1:#121213;--line0:#2A2A2D;--chip:#232325;--card:#1A1A1C;--line:#2F2F32;--soft:#2A2A2D;--track:#2C2C2F;--line2:#2A2A2D;--line3:#4A4A4D;--surf:#232326;--ink:#F1F0EE;--ink2:#B9B8B5;--ink3:#8F8E8B;--acct:#9DB4F0;--redBg:#3D1F1F;--redFg:#FF9A94;--orBg:#3B2D14;--orFg:#F2B866;--brBg:#1C2440;--brFg:#B8C7F2;--grBg:#17301F;--grFg:#7FD6A0}
 
 html,body,main{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar,main::-webkit-scrollbar{display:none;width:0;height:0}

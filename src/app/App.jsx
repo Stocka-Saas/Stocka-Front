@@ -542,12 +542,25 @@ export default class App extends Component {
     this.call('PUT', `/integracoes/${cf.id}`, { url: cf.url, token: cf.token, ck: cf.token, cs: cf.secret, chave: cf.token }).then(() => this.setState(x => (x.cf ? { cf: { ...x.cf, testing: false, token: '', secret: '' } } : {})));
   };
   disconnectInteg = () => { this.call('DELETE', `/integracoes/${this.state.cf.id}`, undefined, () => this.setState({ modal: null, cf: null })); };
-  syncNow = () => { this.call('POST', '/integracoes/sincronizar'); };
+  syncNow = async () => {
+    const result = await this.call('POST', '/integracoes/sincronizar');
+    if (!result?.sincronizacao) return;
+    const { emAndamento, pendentes, falhas } = result.sincronizacao;
+    if (emAndamento) this.pushToast('info', 'Já existe uma sincronização em andamento', 'Aguarde a atualização da lista de pendências.');
+    else if (pendentes || falhas) this.pushToast('info', 'A sincronização ainda tem pendências', 'Confira os pedidos e os registros de integração.');
+    else this.pushToast('ok', 'Sincronização concluída', '');
+  };
+  linkPendingSku = (loja, sku, produto) => this.call('POST', '/integracoes/vincular-sku', { loja, sku, produto }, () => this.pushToast('ok', 'SKU vinculado', ''));
   simulateOrder = () => { this.call('POST', '/integracoes/simular-pedido'); };
   copy(txt, what) { try { navigator.clipboard.writeText(txt); } catch (e) {} this.pushToast('info', `${what} copiado`, ''); }
   integVals(s) {
     const ids = Object.keys(s.integ.canais);
     const anySync = ids.some(k => s.integ.canais[k].sinc);
+    const pendingStores = ids.flatMap(id => {
+      const channel = s.integ.canais[id];
+      if (!channel.pedidos || channel.pausada || !channel.pendencias?.total) return [];
+      return [{ id, nome: PLATS.find(p => p[0] === id)?.[1] || id, ...channel.pendencias }];
+    });
     const key = s.integ.apiKey;
     const hookUrl = (typeof location !== 'undefined' ? location.origin : '') + '/v1/hooks/' + s.integ.webhookId;
     const r = {
@@ -562,6 +575,7 @@ export default class App extends Component {
       copyKey: () => this.copy(key, 'Chave'), copyHook: () => this.copy(hookUrl, 'Endereço'),
       newKey: () => this.call('POST', '/integracoes/chave'),
       integLogs: s.integ.logs.slice(0, 30), noLogs: s.integ.logs.length === 0,
+      pendingStores, skuProducts: s.products, linkPendingSku: this.linkPendingSku,
       syncNow: this.syncNow, simulateOrder: this.simulateOrder, connectInteg: this.connectInteg, disconnectInteg: this.disconnectInteg,
       mInteg: s.modal === 'integ' && !!s.cf,
     };
@@ -595,7 +609,7 @@ export default class App extends Component {
         cfTabs: [['form', 'Conectar'], ['guia', oauth ? 'Como funciona' : 'Como pegar a chave']].map(([id, label]) => ({ label, onClick: () => this.setState(x => ({ cf: { ...x.cf, tab: id } })), ...segT(s.cf.tab === id) })),
         goForm: () => this.setState(x => ({ cf: { ...x.cf, tab: 'form' } })),
         guideSteps: (s.cf.id === 'nuvem' && s.integ.nuvemOAuth ? NUVEM_APP : GUIDES[s.cf.id]).passos.map((t2, i) => ({ n: i + 1, t: t2 })), guidePerm: (s.cf.id === 'nuvem' && s.integ.nuvemOAuth ? NUVEM_APP : GUIDES[s.cf.id]).perm,
-        cfToggles: c ? [tog('sinc', 'Publicar estoque liberado no site', 'Atualiza a quantidade disponível a cada produção liberada, venda ou envio.'), tog('importar', 'Receber pedidos automaticamente', 'Pedidos pagos do site entram na fila com o prazo padrão de envio.')]
+        cfToggles: c ? [tog('estoque', 'Publicar estoque liberado no site', 'Atualiza a quantidade disponível quando a loja sincroniza.'), tog('pedidos', 'Receber pedidos automaticamente', 'Pedidos pagos do site entram na fila com o prazo padrão de envio.')]
           .concat(id !== 'api' && c.lojaId ? [tog('produtos', 'Importar produtos novos da loja', 'Produtos com SKU que ainda não existem aqui são criados sozinhos, com o estoque da loja.')] : []) : [],
       });
     }
