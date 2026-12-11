@@ -1,6 +1,7 @@
 // Lógica do sistema: estado, chamadas à API e os valores que a tela (AppView) desenha.
 // Veio do script do frontend original; a classe agora é um componente React comum.
 import { Component } from 'react';
+import AppLoading from './AppLoading.jsx';
 import AppView from './AppView.jsx';
 import './app.css';
 
@@ -31,40 +32,15 @@ const PLATS = [
   ['api', 'API própria', 'Sistema de vendas', 'API', 'Endereço do seu sistema', 'Seu sistema envia os pedidos para a URL de webhook e consulta o estoque pela API. Use a chave gerada nesta tela.'],
 ];
 const TOUR = [
-  { tab: 'painel', title: 'Bem-vindo ao seu painel', text: 'Vamos passar por cada página do sistema e mostrar onde clicar. Leva cerca de 2 minutos e você pode pular quando quiser.' },
-  { tab: 'painel', target: 'painel-prod', hint: 'Veja aqui', title: 'Produção do dia', text: 'Quanto foi produzido hoje, quanto já foi liberado e quanto está no estoque interno. O arco mostra o percentual de unidades pedidas que já foi entregue.' },
-  { tab: 'painel', target: 'painel-kpis', hint: 'Clique para abrir', title: 'Indicadores', text: 'Valor em matéria-prima, itens para comprar e unidades na fila. Cada cartão leva para a página correspondente.' },
-  { tab: 'painel', target: 'side-materia', hint: 'Clique aqui', title: 'Página: Matéria-prima', text: 'Agora vamos ver o estoque de ingredientes e materiais. Clique no ícone da caixa na barra lateral ou em "Próximo".' },
-  { tab: 'materia', target: 'mat-novo', hint: 'Clique aqui', title: 'Cadastrar um item', text: 'Use "+ Novo item" para cadastrar matéria-prima. Escolha como ela é controlada (peso, volume ou unidade), o custo e o estoque mínimo.' },
-  { tab: 'materia', open: 'material', target: 'mf-unidade', hint: 'Escolha aqui', title: 'Como o item é controlado', text: 'Escolha Peso, Volume, Unidade ou Medida e, logo abaixo, a unidade exata (kg, g, litro, ml, caixa...). O estoque e o custo passam a usar essa unidade.' },
-  { tab: 'materia', open: 'material', target: 'mf-minimo', hint: 'Defina aqui', title: 'Estoque mínimo', text: 'Quando a quantidade chegar nesse número (ou abaixo), o item aparece como "Comprar" e gera um aviso no sino. Você pode mudar o mínimo depois, direto na tabela.' },
-  { tab: 'materia', target: 'mat-tabela', hint: 'Veja aqui', title: 'Mínimo, entrada e edição', text: 'Altere o estoque mínimo direto na tabela. Registre compras em "+ Entrada" e use o lápis para editar ou excluir. Itens no mínimo ficam como "Comprar".' },
-  { tab: 'materia', target: 'side-produtos', hint: 'Clique aqui', title: 'Página: Produtos', text: 'Agora os produtos acabados, com estoque interno, estoque liberado para venda e ficha técnica.' },
-  { tab: 'produtos', target: 'prod-novo', hint: 'Clique aqui', title: 'Criar um produto', text: 'Cadastre o produto com preço e a ficha técnica: quanto de cada matéria-prima entra em uma unidade. O sistema calcula custo e margem.' },
-  { tab: 'produtos', target: 'prod-edit', hint: 'Clique no lápis', title: 'Editar produto e estoque', text: 'O lápis abre a ficha técnica, o preço e o ajuste de estoque. Em "Liberar interno" você manda para venda o que ficou guardado.' },
-  { tab: 'produtos', open: 'produto', target: 'prf-ficha', hint: 'Preencha aqui', title: 'Ficha técnica', text: 'Informe quanto de cada matéria-prima vai em uma unidade. Ao registrar uma produção, essa quantidade é baixada do estoque. O custo e a margem aparecem logo abaixo.' },
-  { tab: 'produtos', open: 'produto', target: 'prf-estoque', hint: 'Ajuste aqui', title: 'Ajuste de estoque', text: 'Corrija o estoque interno ou o liberado para venda quando a contagem física for diferente. Cada ajuste fica registrado nas movimentações.' },
-  { tab: 'produtos', target: 'side-pedidos', hint: 'Clique aqui', title: 'Página: Pedidos', text: 'Agora os pedidos dos clientes, com a data máxima de envio.' },
-  { tab: 'pedidos', target: 'ped-novo', hint: 'Clique aqui', title: 'Registrar um pedido', text: 'Informe cliente, produto, quantidade e prazo. O que existir no estoque liberado é entregue na hora e o restante entra na fila de produção.' },
-  { tab: 'pedidos', open: 'pedido', target: 'of-prazo', hint: 'Defina aqui', title: 'Data máxima de envio', text: 'Esse prazo ordena a fila de produção: quem tem a data mais próxima é atendido primeiro quando um produto é liberado.' },
-  { tab: 'pedidos', open: 'pedido', target: 'of-preview', hint: 'Veja aqui', title: 'Antes de criar', text: 'O sistema mostra quantas unidades saem do estoque agora e quantas entram na fila de produção.' },
-  { tab: 'pedidos', target: 'gear-prazo', hint: 'Clique na engrenagem', title: 'Ajustes ao lado de cada função', text: 'Cada engrenagem abre só a configuração daquele lugar. Aqui você define o prazo padrão de envio dos novos pedidos.' },
-  { tab: 'pedidos', target: 'side-producao', hint: 'Clique aqui', title: 'Página: Produção', text: 'Agora a fila de produção e o registro do que foi produzido.' },
-  { tab: 'producao', target: 'prod-fila', hint: 'Veja aqui', title: 'Quem está esperando', text: 'Os clientes na fila, ordenados pelo prazo de envio, com aviso de atrasado ou vencendo.' },
-  { tab: 'producao', target: 'prod-registrar', hint: 'Clique aqui', title: 'Registrar produção', text: 'Preencha produto, quantidade, lote e validade. A matéria-prima é baixada e o produto entra no estoque interno. Depois escolha manter ou liberar: ao liberar, a fila é abatida pelo prazo mais próximo e o resto vai para venda.' },
-  { tab: 'producao', open: 'prod', target: 'pf-qtd', hint: 'Informe aqui', title: 'Quantidade produzida', text: 'Escolha o produto, informe a quantidade, o lote, a validade e quem produziu.' },
-  { tab: 'producao', open: 'prod', target: 'pf-consumo', hint: 'Confira aqui', title: 'Baixa de matéria-prima', text: 'O sistema calcula pela ficha técnica quanto de cada item será baixado. Se faltar algum, o registro é bloqueado e o item aparece em vermelho.' },
-  { tab: 'producao', open: 'destino', target: 'df-box', hint: 'Veja aqui', title: 'Destino da produção', text: 'Depois de registrar, escolha o que fazer com o que foi produzido. Esta lista mostra quais pedidos serão atendidos e quanto vai para o estoque de vendas.' },
-  { tab: 'producao', open: 'destino', target: 'df-liberar', hint: 'Clique aqui', title: 'Liberar ou manter', text: '"Liberar para venda" abate a fila e manda o restante para vendas. "Manter no estoque interno" guarda tudo para liberar depois, na aba Produtos.' },
-  { tab: 'producao', target: 'side-integracoes', hint: 'Clique aqui', title: 'Página: Integrações', text: 'Por fim, a conexão com a sua loja ou sistema de vendas.' },
-  { tab: 'integracoes', target: 'int-canais', hint: 'Clique em Conectar', title: 'Conectar sua loja', text: 'Escolha a plataforma e clique em "Conectar". A janela abre com o passo a passo para pegar a chave de acesso daquela plataforma.' },
-  { tab: 'integracoes', open: 'integ', cfTab: 'form', target: 'cf-campos', hint: 'Preencha aqui', title: 'Endereço e chave', text: 'Informe o endereço da loja e cole a chave de acesso. Ao clicar em "Testar e conectar", o sistema confirma a conexão.' },
-  { tab: 'integracoes', open: 'integ', cfTab: 'form', target: 'cf-tabs', hint: 'Clique em Como pegar a chave', title: 'Não tem a chave?', text: 'A aba "Como pegar a chave" explica o caminho dentro da plataforma escolhida.' },
-  { tab: 'integracoes', open: 'integ', cfTab: 'guia', target: 'cf-passos', hint: 'Siga os passos', title: 'Passo a passo', text: 'Cada plataforma tem seu roteiro, com as permissões necessárias e um aviso de segurança.' },
-  { tab: 'integracoes', target: 'int-api', hint: 'Veja aqui', title: 'API e webhook', text: 'Para sistemas próprios: copie a chave e a URL para receber pedidos. Cada pedido do site entra sozinho na fila.' },
-  { tab: 'integracoes', target: 'top-sino', hint: 'Clique no sino', title: 'Notificações', text: 'Compras necessárias, pedidos atrasados, pedidos prontos e margens baixas aparecem aqui. A engrenagem da lista escolhe quais avisos receber.' },
-  { tab: 'integracoes', target: 'top-perfil', hint: 'Clique no seu nome', title: 'Perfil e plano', text: 'Edite seu perfil, veja o plano e as configurações da empresa. Para rever este tutorial, use "Ver tutorial" neste menu.' },
+  { tab: 'painel', title: 'Sua primeira produção no Stocka', text: 'Cadastre uma matéria-prima, monte a ficha técnica de um produto e registre o primeiro lote.' },
+  { tab: 'materia', target: 'mat-novo', hint: 'Clique aqui', title: 'Cadastrar matéria-prima', text: 'Use Novo item para informar a unidade, o custo e a quantidade inicial em estoque.' },
+  { tab: 'materia', open: 'material', target: 'mat-salvar', hint: 'Salve aqui', title: 'Salvar a matéria-prima', text: 'Preencha os campos e clique em Adicionar item. Use uma quantidade inicial suficiente para o primeiro lote.' },
+  { tab: 'produtos', target: 'prod-novo', hint: 'Clique aqui', title: 'Criar um produto', text: 'Use Novo produto para cadastrar o produto que você quer produzir.' },
+  { tab: 'produtos', open: 'produto', target: 'prod-salvar', hint: 'Salve aqui', title: 'Montar a ficha técnica', text: 'Informe o preço e quanto de matéria-prima cada unidade usa. Depois, salve o produto.' },
+  { tab: 'producao', target: 'prod-registrar', hint: 'Clique aqui', title: 'Registrar o primeiro lote', text: 'Clique em Registrar produção para escolher o produto e informar quanto você produziu.' },
+  { tab: 'producao', open: 'prod', target: 'prod-confirmar', hint: 'Registre aqui', title: 'Confirmar a produção', text: 'Confira a baixa de matéria-prima e confirme. Depois, você pode manter o lote no estoque interno ou liberar para venda.' },
 ];
+const SALES_TOUR = [{ tab: 'pedidos', title: 'Acompanhe seus pedidos', text: 'Use os filtros para acompanhar a fila, os pedidos prontos e os que já foram enviados.' }];
 const GUIDES = {
   nuvem: { passos: ['Se aparecer o botão “Conectar com a Nuvemshop”, use-o: você só precisa entrar na sua loja e autorizar.', 'Sem esse botão, quem cuida da parte técnica cria um aplicativo no Portal de Parceiros da Nuvemshop (partners.nuvemshop.com.br).', 'Nas permissões do aplicativo, marque produtos (leitura e escrita), pedidos (leitura) e clientes (leitura).', 'Instale o aplicativo na sua loja e autorize o acesso.', 'A Nuvemshop devolve o access_token (a chave) e o user_id (o ID da loja).', 'Volte aqui e informe o ID da loja e a chave. Os produtos são ligados pelo SKU: use o mesmo SKU aqui e na loja.'], perm: 'write_products, read_orders e read_customers.' },
   shopify: { passos: ['Informe o endereço da sua loja (termina em .myshopify.com) e clique em “Conectar com a Shopify”.', 'Entre no admin da Shopify, se pedir, e clique em Instalar.', 'Você volta para cá com a loja conectada. Não precisa copiar chave nenhuma.', 'Os produtos são ligados pelo SKU. Os que ainda não existem aqui são criados sozinhos.', 'O estoque liberado é publicado no primeiro local de estoque da loja.'], perm: 'ver produtos e pedidos, ver e alterar o estoque e ver os locais de estoque.' },
@@ -153,15 +129,18 @@ const forcaSenha = senha => {
   if (!base) p = Math.min(p, 1);
   return { pct: Math.max(12, p / 4 * 100) + '%', cor: ['#E5484D', '#E5484D', '#E59A2B', '#1E9E57', '#1E9E57'][p], txt: !base ? '8+ caracteres, com letras e números' : ['Fraca', 'Fraca', 'Razoável', 'Boa', 'Forte'][p] };
 };
-async function apiFetch(method, path, body) {
-  const headers = {}; const t = getToken();
+async function apiFetch(method, path, body, stateTag) {
+  const headers = { 'X-Stocka-State': 'compact' };
+  if (stateTag) headers['If-None-Match'] = stateTag; const t = getToken();
   if (t) headers.Authorization = 'Bearer ' + t;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   let res;
   try { res = await fetch('/api' + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined }); }
   catch (e) { throw { status: 0, erro: 'Sem conexão com o servidor', detalhe: 'Verifique a conexão e tente de novo.' }; }
+  if (res.status === 304) return {};
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw { status: res.status, erro: data.erro || 'Algo deu errado', detalhe: data.detalhe || '' };
+  if (method === 'GET' && path === '/estado') data.stateTag = res.headers.get('etag');
   return data;
 }
 
@@ -170,14 +149,19 @@ const isoSoma = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d
 
 export default class App extends Component {
   render() {
+    const { initialStatus, loggedOut } = this.state;
+    if (!loggedOut && initialStatus !== 'ready') {
+      return <AppLoading failed={initialStatus === 'error'} onRetry={this.loadInitialState} />;
+    }
     return <AppView v={this.renderVals()} />;
   }
 
   state = {
     tab: 'painel',
+    initialStatus: 'loading',
     chartDias: 12, chartDados: null,
     // Dados do domínio: vêm do servidor (GET /api/estado) e são substituídos a cada ação.
-    materials: [], products: [], orders: [], prodLog: [], movs: [],
+    materials: [], products: [], orders: [], historyPage: null, historyError: null, movs: [],
     daily: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     stats: { produced: 0, released: 0 },
     vendas: 0, nextLote: 1,
@@ -191,7 +175,7 @@ export default class App extends Component {
     settings: { empresa: 'Stocka', prazoPadrao: 5, destino: 'perguntar', margemMin: 30, alerts: { comprar: true, atraso: true, pronto: true, interno: true, margem: true } },
     cfg: null, prf: null, ct: null, login: { ...LOGIN0 }, loginMode: conviteToken ? 'convite' : recuperarToken || querEsqueci ? 'esqueci' : ((nuvemInstalar || querCriar) && !getToken() ? 'criar' : 'entrar'), convite: null, nuvemPendente: !!nuvemInstalar,
     authStep: recuperarToken ? 'nova' : 'email', authDev: null, authBusy: false, authSeg: null, cadastroToken: null, recToken: recuperarToken, recEmail: '', verSenha: false,
-    bannerHidden: null, team: [], inv: { email: '', role: 'prod' }, theme: 'auto', pg: {}, onb: null, tour: null, tourRect: null, integ: { canais: {}, logs: [], apiKey: '', webhookId: '', recebidos: 0 }, sku: {}, cf: null, plan: { status: 'trial', id: null, ciclo: 'mensal', nivel: 'trial', recursos: {}, limites: {}, uso: null }, trialEnd: null, trial: null, plansOpen: false, ciclo: 'anual', co: null,
+    bannerHidden: null, team: [], inv: { email: '', role: 'prod' }, theme: 'auto', pg: {}, tour: null, tourRect: null, integ: { canais: {}, logs: [], apiKey: '', webhookId: '', recebidos: 0 }, sku: {}, cf: null, plan: { status: 'trial', id: null, ciclo: 'mensal', nivel: 'trial', recursos: {}, limites: {}, uso: null }, trialEnd: null, trial: null, plansOpen: false, ciclo: 'anual', co: null,
     papel: 'admin', visao: { materiais: true, custos: true, producao: true, vendas: true, equipe: true, integ: true }, notificacoes: [],
     pedView: 'quadro', dragId: null, dragOver: null, tick: 0,
   };
@@ -208,9 +192,9 @@ export default class App extends Component {
       lista.filter(n => n.key.startsWith('ev-') && !this._vistas.has(n.key) && !lidas.has(n.key)).slice(0, 3).forEach(n => this.avisarNavegador(n));
     }
     this._vistas = new Set(lista.map(n => n.key));
-    this.setState({ ...rest, hoje, loggedOut: false });
+    this.setState({ ...rest, hoje, loggedOut: false, initialStatus: 'ready' });
     const g = this.state.chartDados;
-    if (g) this.chartCarregar(g.fim === g.hoje ? hoje : g.fim, this.state.chartDias);
+    if (g && (hoje !== this.state.hoje || e.historyRevision !== this.state.historyRevision)) this.chartCarregar(g.fim === g.hoje ? hoje : g.fim, this.state.chartDias);
   }
   agora() { return Date.now() + (this._offset || 0); }
   /** New event from the server (order from the store, payment...): system notification when allowed. */
@@ -238,11 +222,14 @@ export default class App extends Component {
   async call(method, path, body, after, opts = {}) {
     if (!opts.free) { if (this._busy) return null; this._busy = true; }
     try {
-      const r = await apiFetch(method, path, body);
+      const stateRequest = method === 'GET' && path === '/estado';
+      const r = await apiFetch(method, path, body, stateRequest && this._stateTag);
+      if (stateRequest && r.estado) this._stateTag = r.stateTag;
       if (r.token && getToken()) setToken(r.token);
       if (r.estado) this.applyEstado(r.estado);
       (r.avisos || []).forEach(a => this.pushToast(a.tipo, a.titulo, a.detalhe));
       if (after) after(r);
+      if (opts.success) this.pushToast('ok', opts.success, '');
       return r;
     } catch (err) {
       if (err.status === 401 && getToken()) { setToken(null); location.replace('/entrar'); this.setState({ loggedOut: true, modal: null }); }
@@ -253,6 +240,13 @@ export default class App extends Component {
       if (!opts.free) this._busy = false;
     }
   }
+  loadInitialState = async () => {
+    this.setState({ initialStatus: 'loading' });
+    const result = await this.call('GET', '/estado', undefined, null, { free: true, silent: true });
+    if (!result?.estado) {
+      this.setState(s => s.loggedOut || s.initialStatus === 'ready' ? null : { initialStatus: 'error' });
+    }
+  };
   /** Saves a field shortly after the user stops typing. */
   debounced(key, fn, ms = 600) {
     this._deb = this._deb || {};
@@ -270,7 +264,7 @@ export default class App extends Component {
     const { prf } = this.state;
     const body = { nome: prf.nome, preco: prf.preco, receita: prf.receita };
     if (prf.id) Object.assign(body, { interno: prf.interno, liberado: prf.liberado });
-    this.call(prf.id ? 'PUT' : 'POST', prf.id ? `/produtos/${prf.id}` : '/produtos', body, () => this.setState({ modal: null, prf: null }));
+    return this.call(prf.id ? 'PUT' : 'POST', prf.id ? `/produtos/${prf.id}` : '/produtos', body, () => this.setState({ modal: null, prf: null }));
   };
   deleteProduto = () => { this.call('DELETE', `/produtos/${this.state.prf.id}`, undefined, () => this.setState({ modal: null, prf: null })); };
   openEditPedido(o) { this.setState({ modal: 'pedido', of: { id: o.id, cliente: o.cliente, prod: o.prod, qtd: String(o.qtd), prazo: o.prazo, atend: o.atend } }); }
@@ -313,7 +307,55 @@ export default class App extends Component {
   };
 
   /** Mounts AbacatePay's card fields when the checkout shows them, and removes them when it does not. */
-  componentDidUpdate() { this.montarCartao(); }
+  componentDidUpdate(_, previous) {
+    this.montarCartao();
+    const current = this.state;
+    const path = this.historyPath(current);
+    if (path !== this.historyPath(previous) || (path && (
+      current.historyRevision !== previous.historyRevision || (current.filter === 'todos' && current.orders !== previous.orders)
+    ))) this.loadHistory(path);
+  }
+
+  historyPath(s) {
+    if (s.loggedOut || s.initialStatus !== 'ready') return null;
+    if (s.tab === 'producao' && s.profile.papel !== 'vend') return '/producao/historico?limite=4';
+    if (s.tab === 'pedidos' && ['todos', 'enviados'].includes(s.filter)) return '/pedidos/historico?limite=5&filtro=' + s.filter;
+    return null;
+  }
+
+  loadHistory = async (path, page) => {
+    const request = this._historyRequest = (this._historyRequest || 0) + 1;
+    if (!path) return;
+    const current = this.state.historyPage;
+    const requested = page ?? (current?.path === path ? current.pagina : 1);
+    this.setState({ historyError: null });
+    try {
+      const data = await apiFetch('GET', path + '&pagina=' + requested);
+      if (request === this._historyRequest) this.setState({ historyPage: { ...data, path } });
+    } catch {
+      if (request === this._historyRequest) this.setState({ historyError: { path, page: requested } });
+    }
+  };
+
+  historyValues(s) {
+    const path = this.historyPath(s);
+    const data = path && s.historyPage?.path === path ? s.historyPage : null;
+    const failed = path && s.historyError?.path === path;
+    const retry = failed ? () => this.loadHistory(path, s.historyError.page) : null;
+    const status = failed || (path && !data) ? { retry } : null;
+    if (!data) return { items: [], status, pg: null };
+    const { pagina, limite, total, items } = data;
+    const last = Math.max(1, Math.ceil(total / limite));
+    const noun = s.tab === 'producao' ? 'lotes' : 'pedidos';
+    return {
+      items, status,
+      pg: {
+        show: last > 1, label: `${(pagina - 1) * limite + 1}–${Math.min(pagina * limite, total)} de ${total} ${noun}`,
+        prev: () => this.loadHistory(path, pagina - 1), next: () => this.loadHistory(path, pagina + 1),
+        prevOff: pagina === 1, nextOff: pagina === last, prevOp: pagina === 1 ? 0.4 : 1, nextOp: pagina === last ? 0.4 : 1,
+      },
+    };
+  }
   montarCartao() {
     const el = document.getElementById('ck-cartao'), atual = this._card;
     const valor = el ? Number(el.getAttribute('data-valor')) : 0;
@@ -340,11 +382,12 @@ export default class App extends Component {
 
   notifications(s) { return s.notificacoes || []; }
 
-  componentWillUnmount() { (this._timers || []).forEach(clearTimeout); clearInterval(this._poll); clearInterval(this._sync); clearInterval(this._tick); clearInterval(this._ckPoll); }
+  componentWillUnmount() { this._historyRequest = (this._historyRequest || 0) + 1; (this._timers || []).forEach(clearTimeout); clearInterval(this._poll); clearInterval(this._sync); clearInterval(this._tick); clearInterval(this._ckPoll); }
   measureTour() {
     const i = this.state.tour; let rect = null;
-    if (i !== null && this.tourList()[i].target) {
-      const el = document.querySelector('[data-tour="' + this.tourList()[i].target + '"]');
+    const target = i === null ? null : this.tourList()[i]?.target;
+    if (target) {
+      const el = document.querySelector('[data-tour="' + target + '"]');
       if (el) {
         const r = el.getBoundingClientRect();
         if (r.width > 0 && r.height > 0) {
@@ -379,14 +422,14 @@ export default class App extends Component {
   }
   componentDidMount() { this._poll = setInterval(() => this.measureTour(), 150); try { const th = localStorage.getItem('estoque_theme'); if (th === 'dark' || th === 'light' || th === 'auto') { this.setState({ theme: th }); this.applyTheme(this.temaReal(th)); } } catch (e) {}
     try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (this.state.theme === 'auto') this.applyTheme(this.temaReal('auto')); }); } catch (e) {}
-    if (recuperarToken) apiFetch('POST', '/auth/recuperar/conferir', { token: recuperarToken }).then(r => this.setState({ recEmail: r.email })).catch(err => { this.setState({ authStep: 'email', recToken: null }); this.pushToast('err', err.erro, err.detalhe); }); try { if (!localStorage.getItem('estoque_tour_v1')) this.setState({ tour: 0, tab: 'painel' }); } catch (e) {}
+    if (recuperarToken) apiFetch('POST', '/auth/recuperar/conferir', { token: recuperarToken }).then(r => this.setState({ recEmail: r.email })).catch(err => { this.setState({ authStep: 'email', recToken: null }); this.pushToast('err', err.erro, err.detalhe); });
     if (conviteToken) apiFetch('GET', `/convites/${encodeURIComponent(conviteToken)}`).then(c => this.setState(x => ({ convite: c, login: { ...x.login, email: c.email } }))).catch(err => { this.setState({ loginMode: 'entrar' }); this.pushToast('err', err.erro, err.detalhe); });
-    else if (getToken() && !recuperarToken) { this.call('GET', '/estado', undefined, null, { free: true }); if (nuvemInstalar) this.vincularNuvem(); }
+    else if (getToken() && !recuperarToken) { this.loadInitialState(); if (nuvemInstalar) this.vincularNuvem(); }
     try {
       const seg = sessionStorage.getItem('estoque_novo');
       if (seg && getToken()) {
         sessionStorage.removeItem('estoque_novo');
-        this.setState({ tour: null, onb: { step: 'conn', seg, sel: [], queue: [], semSeg: true }, tab: 'painel' });
+        this.startTour();
         this.pushToast('ok', 'Conta criada · teste grátis de 7 dias iniciado', 'No teste: 1 usuário, até 10 matérias-primas e 5 produtos.');
       }
     } catch (e) {}
@@ -408,7 +451,7 @@ export default class App extends Component {
       } else if (pag === 'cancelado') this.pushToast('info', 'Pagamento não concluído', 'Você pode tentar de novo quando quiser.');
     } catch (e) {}
     // Mantém os dados em dia (pedidos vindos da loja, ações de outras pessoas da equipe, notificações).
-    this._sync = setInterval(() => { const s = this.state; if (!s.loggedOut && getToken() && !s.modal) this.call('GET', '/estado', undefined, null, { free: true, silent: true }); }, 20000);
+    this._sync = setInterval(() => { const s = this.state; if (s.initialStatus === 'ready' && !s.loggedOut && getToken() && !s.modal && !this._busy) this.call('GET', '/estado', undefined, null, { free: true, silent: true }); }, 20000);
     // The trial clock counts down on screen.
     this._tick = setInterval(() => this.setState({ tick: Date.now() }), 60000);
   }
@@ -449,36 +492,8 @@ export default class App extends Component {
       manageSeats: () => this.setState({ modal: null, plansOpen: true }),
     };
   }
-  onbVals(s) {
-    const o = s.onb; const show = !!o && (o.step === 'seg' || o.step === 'conn') && !s.loggedOut;
-    const card = (nome, sub, ini, on) => ({ nome, sub, ini, bw: on ? 2 : 1, pad: on ? 15 : 16, border: on ? '#1E2F5E' : 'var(--line)', color: on ? '#1E2F5E' : 'var(--ink)', tileBg: on ? 'var(--brBg)' : 'var(--soft)', tileColor: on ? 'var(--brFg)' : 'var(--ink2)', checkOp: on ? 1 : 0 });
-    const finish = () => { this.setState({ onb: null }); this.tourGo(0); };
-    const r = { showOnb: show, onbSeg: show && o.step === 'seg', onbConn: show && o.step === 'conn' };
-    if (!show) return { ...r, onb: { num: 1, passo: '', title: '', sub: '', skip: '', next: '' }, obSegCards: [], obConnCards: [], onbSkip: () => {}, onbNext: () => {}, onbBack: () => {} };
-    const nSel = o.sel.length;
-    Object.assign(r, {
-      onb: o.step === 'seg'
-        ? { num: 1, passo: 'Passo 1 de 2', title: 'Qual é o segmento da sua loja?', sub: 'Escolha o que mais se parece com o seu negócio. Usamos isso para sugerir a unidade de medida padrão dos itens de matéria-prima.', skip: 'Pular', next: 'Continuar' }
-        : { num: 2, passo: o.semSeg ? 'Último passo' : 'Passo 2 de 2', title: 'Onde você vende?', sub: 'Marque os canais que quer conectar agora. Os pedidos do site entram sozinhos na fila de produção. Você também pode conectar depois, na aba Integrações.', skip: 'Conectar depois', next: nSel ? `Conectar ${nSel} canal${nSel > 1 ? 'is' : ''}` : 'Continuar sem conectar' },
-      obSegCards: SEGS.map(g => ({ ...card(g[1], g[2], g[3], o.seg === g[0]), onClick: () => this.setState(x => ({ onb: { ...x.onb, seg: g[0] } })) })),
-      obConnCards: PLATS.map(p => ({ ...card(p[1], p[2], p[3], o.sel.includes(p[0])), onClick: () => this.setState(x => ({ onb: { ...x.onb, sel: x.onb.sel.includes(p[0]) ? x.onb.sel.filter(k => k !== p[0]) : [...x.onb.sel, p[0]] } })) })),
-      onbBack: () => this.setState(x => ({ onb: { ...x.onb, step: 'seg', semSeg: false } })),
-      onbSkip: () => o.step === 'seg' ? this.setState(x => ({ onb: { ...x.onb, step: 'conn' } })) : finish(),
-      onbNext: () => {
-        if (o.step === 'seg') { if (!o.seg) return this.pushToast('err', 'Escolha um segmento', 'Ou use "Pular".'); this.call('PUT', '/empresa/config', { segmento: o.seg, silencioso: true }, null, { free: true }); return this.setState(x => ({ onb: { ...x.onb, step: 'conn' }, settings: { ...x.settings, segmento: x.onb.seg } })); }
-        if (!o.sel.length) return finish();
-        this.setState(x => ({ onb: { ...x.onb, step: 'queue', queue: x.onb.sel } }));
-        setTimeout(() => this.openInteg(o.sel[0]), 0);
-      },
-    });
-    return r;
-  }
   tourList() {
-    const papel = this.state.profile.papel;
-    if (this._tourPapel === papel && this._tourCache) return this._tourCache;
-    const ok = VISIVEL[papel] || VISIVEL.admin;
-    this._tourPapel = papel;
-    return (this._tourCache = TOUR.filter(st => ok.includes(st.tab) && !(st.target && st.target.startsWith('side-') && !ok.includes(st.target.slice(5)))));
+    return this.state.profile.papel === 'vend' ? SALES_TOUR : TOUR;
   }
   tourGeom(s) {
     const rect = s.tour !== null && !s.loggedOut ? s.tourRect : null;
@@ -487,7 +502,11 @@ export default class App extends Component {
     const cands = [{ left: 'auto', right: m + 'px', top: 'auto', bottom: m + 'px', x: W - cw - m, y: H - ch - m }, { left: '88px', right: 'auto', top: 'auto', bottom: m + 'px', x: 88, y: H - ch - m }, { left: 'auto', right: m + 'px', top: '80px', bottom: 'auto', x: W - cw - m, y: 80 }, { left: '88px', right: 'auto', top: '80px', bottom: 'auto', x: 88, y: 80 }];
     let pos = cands[0];
     if (rect) { const p = 12; pos = cands.find(c => c.x + cw < rect.l - p || c.x > rect.l + rect.w + p || c.y + ch < rect.t - p || c.y > rect.t + rect.h + p) || cands[0]; }
-    const out = { tourPos: { left: pos.left, right: pos.right, top: pos.top, bottom: pos.bottom }, tourRingOn: !!rect };
+    const mobileTop = rect && rect.t + rect.h > H - ch - 84;
+    const out = {
+      tourPos: { left: pos.left, right: pos.right, top: pos.top, bottom: pos.bottom, '--tour-mobile-top': mobileTop ? '12px' : 'auto', '--tour-mobile-bottom': mobileTop ? 'auto' : '84px' },
+      tourRingOn: !!rect,
+    };
     if (rect) {
       const pad = 6, below = rect.t + rect.h + pad + 52 < H;
       out.ring = { l: rect.l - pad, t: rect.t - pad, w: rect.w + pad * 2, h: rect.h + pad * 2, hint: this.tourList()[s.tour].hint || '', arrow: below ? '↑' : '↓', bl: Math.max(8, Math.min(W - 190, rect.l)), bt: below ? rect.t + rect.h + pad + 10 : Math.max(8, rect.t - pad - 40) };
@@ -496,21 +515,37 @@ export default class App extends Component {
   }
   tourGo(i) {
     const st = this.tourList()[i];
-    this.setState(x => ({ tour: i, tab: st.tab || x.tab, modal: null, profileOpen: false, notifOpen: false }));
-    if (st.open) setTimeout(() => this.openStepModal(st), 0);
+    if (!st) return;
+    this._scrolled = null;
+    this.setState(x => ({
+      tour: i, tourRect: null, tab: st.tab, modal: st.open === x.modal ? x.modal : null,
+      profileOpen: false, notifOpen: false,
+    }), () => {
+      if (this.state.tour !== i || !st.open || this.state.modal === st.open) return;
+      if (st.open === 'material') this.openMaterial();
+      if (st.open === 'produto') this.openProduto();
+      if (st.open === 'prod') this.openProd();
+    });
   }
-  openStepModal(st) {
-    const s = this.state;
-    if (st.open === 'material') this.setState({ modal: 'material', mf: { nome: '', un: 'kg', custo: '', qtd: '', min: '' } });
-    else if (st.open === 'produto') this.openProduto(s.products[0]);
-    else if (st.open === 'pedido') this.openPedido();
-    else if (st.open === 'prod') this.openProd();
-    else if (st.open === 'destino') { const p = s.products.find(x => x.interno > 0) || s.products[0]; if (!p) return; this.setState({ modal: 'destino', df: { prod: p.id, qtd: String(p.interno || 1), lote: null, produced: 0 } }); }
-    else if (st.open === 'integ') this.setState({ modal: 'integ', cf: { id: 'woo', url: '', token: '', secret: '', testing: false, tab: st.cfTab || 'form' } });
-  }
-  finishTour = () => { try { localStorage.setItem('estoque_tour_v1', '1'); } catch (e) {} this.setState({ tour: null, modal: null }); };
+  tourAction = (target, action) => (...args) => {
+    const i = this.state.tour;
+    const step = this.tourList()[i];
+    const result = action?.(...args);
+    if (!action || this.state.loggedOut || step?.target !== target) return result;
+    const advance = () => {
+      if (this.state.tour !== i) return;
+      if (i + 1 === this.tourList().length) this.finishTour(false);
+      else this.tourGo(i + 1);
+    };
+    if (result?.then) return result.then(value => { if (value) advance(); return value; });
+    advance();
+    return result;
+  };
+  finishTour = (closeModal = true) => {
+    this.setState({ tour: null, ...(closeModal ? { modal: null } : {}) });
+  };
   toggleSide = () => this.setState(x => { try { localStorage.setItem('estoque_sidebar', x.sideOpen ? '0' : '1'); } catch (e) {} return { sideOpen: !x.sideOpen }; });
-  startTour = () => this.setState({ tour: 0, tab: 'painel', profileOpen: false });
+  startTour = () => this.tourGo(0);
   seatLimit(s) { const u = (s.plan.limites || {}).usuarios; return u === null ? Infinity : u || 1; }
   sendInvite = () => {
     const s = this.state, email = s.inv.email.trim().toLowerCase();
@@ -555,7 +590,7 @@ export default class App extends Component {
   copy(txt, what) { try { navigator.clipboard.writeText(txt); } catch (e) {} this.pushToast('info', `${what} copiado`, ''); }
   integVals(s) {
     const ids = Object.keys(s.integ.canais);
-    const anySync = ids.some(k => s.integ.canais[k].sinc);
+    const anySync = ids.some(k => s.integ.canais[k].estoque && !s.integ.canais[k].pausada);
     const pendingStores = ids.flatMap(id => {
       const channel = s.integ.canais[id];
       if (!channel.pedidos || channel.pausada || !channel.pendencias?.total) return [];
@@ -748,14 +783,13 @@ export default class App extends Component {
       ...this.contaVals(s),
       ...this.checkoutVals(s),
       ...this.integVals(s),
-      ...this.onbVals(s),
       ...this.teamVals(s),
       ...(() => { const dk = this.temaReal(s.theme) === 'dark'; return { toggleTheme: this.toggleTheme, themeTrack: dk ? '#1E2F5E' : 'var(--line3)', themeJustify: dk ? 'flex-end' : 'flex-start', isDark: dk, isLight: !dk, themeTitle: dk ? 'Modo claro' : 'Modo escuro' }; })(),
       showTour: s.tour !== null && !s.loggedOut,
-      startTour: this.startTour, skipTour: this.finishTour,
+      startTour: this.startTour, skipTour: () => this.finishTour(), tourAction: this.tourAction,
       tourBack: () => this.tourGo(Math.max(0, s.tour - 1)),
       tourNext: () => s.tour >= this.tourList().length - 1 ? this.finishTour() : this.tourGo(s.tour + 1),
-      tour: s.tour === null ? { num: 0, total: this.tourList().length, title: '', text: '', canBack: false, nextLabel: '' } : { num: s.tour + 1, total: this.tourList().length, title: this.tourList()[s.tour].title, text: this.tourList()[s.tour].text, canBack: s.tour > 0, nextLabel: s.tour >= this.tourList().length - 1 ? 'Começar a usar' : 'Próximo' },
+      tour: s.tour === null ? { num: 0, total: this.tourList().length, title: '', text: '', canBack: false, nextLabel: '' } : { num: s.tour + 1, total: this.tourList().length, title: this.tourList()[s.tour].title, text: this.tourList()[s.tour].text, canBack: s.tour > 0, needsAction: !!this.tourList()[s.tour].target, nextLabel: s.tour >= this.tourList().length - 1 ? 'Começar a usar' : 'Próximo' },
       tourDots: this.tourList().map((_, i) => ({ bg: s.tour !== null && i <= s.tour ? '#fff' : 'rgba(255,255,255,.3)' })),
       ...this.tourGeom(s),
       mConfig: s.modal === 'config' && !!s.cfg, mProduto: s.modal === 'produto' && !!s.prf,
@@ -878,7 +912,7 @@ export default class App extends Component {
   };
   registerProd = () => {
     const { pf } = this.state;
-    this.call('POST', '/producao', { prod: pf.prod, qtd: pf.qtd, lote: pf.lote, data: pf.data, validade: pf.validade, resp: pf.resp, obs: pf.obs }, r => {
+    return this.call('POST', '/producao', { prod: pf.prod, qtd: pf.qtd, lote: pf.lote, data: pf.data, validade: pf.validade, resp: pf.resp, obs: pf.obs }, r => {
       const d = r.destino;
       // 'perguntar': abre a janela de destino; 'liberar'/'manter' já foram feitos pelo servidor.
       if (d.modo === 'perguntar') this.setState({ modal: 'destino', pf: null, df: { prod: d.prod, qtd: String(d.qtd), lote: d.lote, produced: d.produced } });
@@ -894,7 +928,7 @@ export default class App extends Component {
   };
   releaseProd = () => {
     const { df } = this.state;
-    this.call('POST', '/producao/liberacoes', { prod: df.prod, qtd: df.qtd, lote: df.lote }, () => this.setState({ modal: null, df: null }));
+    return this.call('POST', '/producao/liberacoes', { prod: df.prod, qtd: df.qtd, lote: df.lote }, () => this.setState({ modal: null, df: null }));
   };
 
   openPedido = () => {
@@ -925,7 +959,7 @@ export default class App extends Component {
   addMaterial = () => {
     const { mf } = this.state;
     const body = { nome: mf.nome, un: mf.un, qtd: mf.qtd, min: mf.min, custo: mf.custo };
-    this.call(mf.id ? 'PUT' : 'POST', mf.id ? `/materiais/${mf.id}` : '/materiais', body, () => this.setState({ modal: null, mf: null }));
+    return this.call(mf.id ? 'PUT' : 'POST', mf.id ? `/materiais/${mf.id}` : '/materiais', body, () => this.setState({ modal: null, mf: null }));
   };
 
   // ---------------- Conta: cadastro em etapas, recuperação, configurações, checkout ----------------
@@ -997,7 +1031,8 @@ export default class App extends Component {
       const seg = s.authSeg;
       return this.authCall('/auth/registrar', { cadastroToken: s.cadastroToken, nome: l.nome, senha: l.senha, empresa: l.empresa, segmento: seg, telefone: l.telefone, aceitouTermos: true }, r => {
         this.entrouAuth(r);
-        this.setState({ tour: null, onb: { step: 'conn', seg, sel: [], queue: [], semSeg: true }, tab: 'painel', authSeg: null, loginMode: 'entrar' });
+        this.setState({ authSeg: null, loginMode: 'entrar' });
+        this.startTour();
         this.pushToast('ok', 'Conta criada · teste grátis de 7 dias iniciado', 'No teste: 1 usuário, até 10 matérias-primas e 5 produtos.');
       });
     }
@@ -1117,7 +1152,7 @@ export default class App extends Component {
       g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256);
       g.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 256, 256);
       URL.revokeObjectURL(url);
-      this.call('PUT', '/perfil/foto', { foto: c.toDataURL('image/jpeg', 0.86) });
+      this.call('PUT', '/perfil/foto', { foto: c.toDataURL('image/jpeg', 0.86) }, null, { success: 'Foto atualizada' });
     };
     img.onerror = () => { URL.revokeObjectURL(url); this.pushToast('err', 'Não foi possível ler a imagem', 'Tente outra foto.'); };
     img.src = url;
@@ -1128,14 +1163,14 @@ export default class App extends Component {
     if (!EMAIL_RE.test(c.email.trim())) return this.pushToast('err', 'E-mail inválido', '');
     const mudou = c.email.trim().toLowerCase() !== (this.state.profile.email || '').toLowerCase();
     if (mudou && !c.senhaEmail) return this.pushToast('err', 'Confirme com sua senha', 'Para trocar o e-mail de acesso, digite sua senha atual.');
-    this.call('PUT', '/perfil', { nome: c.nome, email: c.email, cargo: c.cargo, telefone: c.telefone, senhaAtual: c.senhaEmail }, () => this.setState(x => ({ ct: { ...x.ct, senhaEmail: '' } })));
+    this.call('PUT', '/perfil', { nome: c.nome, email: c.email, cargo: c.cargo, telefone: c.telefone, senhaAtual: c.senhaEmail }, () => this.setState(x => ({ ct: { ...x.ct, senhaEmail: '' } })), { success: 'Perfil atualizado' });
   };
   trocarSenhaCt = () => {
     const c = this.state.ct;
     if (!c.atual) return this.pushToast('err', 'Digite a senha atual', '');
     if (c.nova.length < 8 || !/[a-zA-Z]/.test(c.nova) || !/\d/.test(c.nova)) return this.pushToast('err', 'Senha fraca', 'Use pelo menos 8 caracteres, misturando letras e números.');
     if (c.nova !== c.conf) return this.pushToast('err', 'As senhas não são iguais', '');
-    this.call('PUT', '/perfil/senha', { atual: c.atual, nova: c.nova }, () => this.setState(x => ({ ct: { ...x.ct, atual: '', nova: '', conf: '' } })));
+    this.call('PUT', '/perfil/senha', { atual: c.atual, nova: c.nova }, () => this.setState(x => ({ ct: { ...x.ct, atual: '', nova: '', conf: '' } })), { success: 'Senha alterada' });
   };
   encerrarSessoes = () => this.call('POST', '/sessoes/encerrar');
   salvarEmpresaCt = () => {
@@ -1181,7 +1216,7 @@ export default class App extends Component {
     this.call('DELETE', '/conta', { senha: c.excSenha, confirmacao: c.excConf }, () => {
       setToken(null);
       setTimeout(() => location.replace('/'), 2500);
-      this.setState({ loggedOut: true, modal: null, ct: null, tour: null, onb: null, co: null, plansOpen: false, loginMode: 'entrar', login: { ...LOGIN0 } });
+      this.setState({ loggedOut: true, modal: null, ct: null, tour: null, co: null, plansOpen: false, loginMode: 'entrar', login: { ...LOGIN0 } });
       this.pushToast('ok', admin ? 'Conta da empresa excluída' : 'Sua conta foi excluída', 'Os dados foram apagados. Obrigado por usar o sistema.');
     });
   };
@@ -1262,7 +1297,7 @@ export default class App extends Component {
         excBtn: titular ? 'Excluir empresa e todos os dados' : 'Excluir minha conta',
       },
       ctPerfil: sec === 'perfil', ctSeguranca: sec === 'seguranca', ctNotif: sec === 'notificacoes', ctAparencia: sec === 'aparencia', ctEmpresa: sec === 'empresa', ctPlano: sec === 'plano', ctDados: sec === 'dados',
-      pickFoto: this.pickFoto, removerFoto: () => this.call('DELETE', '/perfil/foto'),
+      pickFoto: this.pickFoto, removerFoto: () => this.call('DELETE', '/perfil/foto', undefined, null, { success: 'Foto removida' }),
       salvarPerfilCt: this.salvarPerfilCt, trocarSenhaCt: this.trocarSenhaCt, encerrarSessoes: this.encerrarSessoes, salvarEmpresaCt: this.salvarEmpresaCt, exportarDados: this.exportarDados, excluirConta: this.excluirConta,
       cancelarAssinatura: this.cancelarAssinatura,
       ctHistorico: irPv('historico'), ctDetalhes: irPv('detalhes'), ctCancelar: irPv('cancelar'), ctVoltarPlano: () => this.setState(x => ({ ct: { ...x.ct, pv: 'main', cancSenha: '' } })),
@@ -1270,7 +1305,7 @@ export default class App extends Component {
       ctPrefs: [['emailPedidos', 'Pedidos das lojas', 'Novos pedidos e cancelamentos vindos das lojas conectadas.', true], ['emailPagamentos', 'Pagamentos e plano', 'Confirmação de pagamento e avisos do plano.', false], ['emailLojas', 'Problemas nas lojas', 'Quando uma loja conectada deixa de responder.', true], ['emailEquipe', 'Equipe', 'Quando alguém aceita um convite.', true], ['emailVencimentos', 'Vencimentos', 'Avisos sobre prazos de pedidos e validade de lotes.', true]]
         .filter(([k]) => admin || ['emailPedidos', 'emailVencimentos'].includes(k))
         .map(([k, label, sub, pago]) => { const travado = pago && !R.avisosEmail; const on = prefs[k] ?? ['emailPagamentos', 'emailVencimentos'].includes(k); return tog(on && !travado, { label, sub, op: travado ? 0.5 : 1,
-          onClick: () => travado ? this.pushToast('info', 'Disponível no plano Profissional', 'Avisos por e-mail são liberados a partir do plano Profissional.', { label: 'Ver planos', onClick: () => this.setState({ plansOpen: true }) }) : this.call('PUT', '/perfil/preferencias', { [k]: !on }, null, { free: true }) }); }),
+          onClick: () => travado ? this.pushToast('info', 'Disponível no plano Profissional', 'Avisos por e-mail são liberados a partir do plano Profissional.', { label: 'Ver planos', onClick: () => this.setState({ plansOpen: true }) }) : this.call('PUT', '/perfil/preferencias', { [k]: !on }, null, { free: true, success: 'Preferência atualizada' }) }); }),
       ctAlertas: [['novos', 'Novo pedido recebido da loja'], ['comprar', 'Matéria-prima chegar ao mínimo'], ['atraso', 'Pedido atrasado ou vencendo'], ['pronto', 'Pedido pronto para envio'], ['interno', 'Estoque interno com fila aguardando'], ['margem', 'Produto com margem abaixo do mínimo']]
         .map(([k, label]) => { const travado = k !== 'comprar' && !R.avisosTodos; const on = !travado && (s.settings.alerts || {})[k] !== false; return tog(on, { label, op: travado ? 0.5 : 1, lock: travado ? lockTxt('avisosTodos') : '',
           onClick: () => travado ? this.pushToast('info', 'Disponível no plano Profissional', 'Este aviso é liberado a partir do plano Profissional.', { label: 'Ver planos', onClick: () => this.setState({ plansOpen: true }) }) : this.call('PUT', '/empresa/config', { alerts: { ...s.settings.alerts, [k]: !on }, silencioso: true }, null, { free: true }) }); }),
@@ -1387,6 +1422,7 @@ export default class App extends Component {
 
   renderVals() {
     const s = this.state;
+    const history = this.historyValues(s);
     const go = t => () => this.setState({ tab: t });
     const prod = id => s.products.find(p => p.id === id);
     const filaOf = id => this.queue(s.orders, id).reduce((a, o) => a + o.qtd - o.atend, 0);
@@ -1486,12 +1522,14 @@ export default class App extends Component {
       destRows: destList.map(o => ({ id: o.id, cliente: o.cliente, produto: prod(o.prod).nome, falta: o.qtd - o.atend, qtd: o.qtd, prazo: fd(o.prazo), ...prazoChip(o) })),
       noDest: destList.length === 0,
       histJanela: (d => d ? `últimos ${d} dias` : '')(recursosDe(s).historicoDias),
-      logRows: s.prodLog.slice(0, 8).map(l => ({ ...l, produto: prod(l.prod).nome, data: fd(l.data) })),
+      logRows: (tab === 'producao' ? history.items : []).map(l => ({ ...l, produto: prod(l.prod)?.nome || '—', data: fd(l.data) })),
+      pgLog: tab === 'producao' ? history.pg : null,
+      productionHistoryStatus: tab === 'producao' ? history.status : null,
       openProd: this.openProd,
 
-      filters: [['fila', 'Na fila'], ['prontos', 'Prontos p/ envio'], ['enviados', 'Enviados'], ['todos', 'Todos']].map(([id, label]) => ({ label, onClick: () => this.setState({ filter: id }), bg: s.filter === id ? 'var(--surf)' : 'transparent' })),
-      pedidosAntigos: arq.n && (s.filter === 'todos' || s.filter === 'enviados') ? `${arq.n} pedidos enviados mais antigos não aparecem na lista. Eles continuam guardados e saem na exportação dos dados.` : '',
-      orderRows: (s.filter === 'fila' ? fila : s.orders.filter(o => s.filter === 'todos' || (s.filter === 'prontos' ? o.atend >= o.qtd && !o.enviado : !!o.enviado)).slice().reverse()).map(o => {
+      filters: [['fila', 'Na fila'], ['prontos', 'Prontos p/ envio'], ['enviados', 'Enviados'], ['todos', 'Todos']].map(([id, label]) => ({ label, onClick: () => this.setState(x => ({ filter: id, pg: { ...x.pg, pedidos: 1 } })), bg: s.filter === id ? 'var(--surf)' : 'transparent' })),
+      orderHistoryStatus: tab === 'pedidos' ? history.status : null,
+      orderRows: (s.filter === 'fila' ? fila : s.filter === 'prontos' ? s.orders.filter(o => o.atend >= o.qtd && !o.enviado).reverse() : tab === 'pedidos' ? history.items : []).map(o => {
         const isDone = o.atend >= o.qtd;
         const st = o.enviado ? ['Enviado', 'var(--track)', 'var(--ink2)'] : isDone ? ['Pronto p/ envio', 'var(--brBg)', 'var(--brFg)'] : o.atend > 0 ? ['Parcial', 'var(--orBg)', 'var(--orFg)'] : ['Na fila', 'var(--soft)', 'var(--ink2)'];
         const late = !isDone && dUntil(o.prazo) < 0;
@@ -1520,13 +1558,7 @@ export default class App extends Component {
 
       mProd: s.modal === 'prod' && !!s.pf, mDestino: s.modal === 'destino' && !!s.df, mPedido: s.modal === 'pedido' && !!s.of, mMaterial: s.modal === 'material' && !!s.mf,
       closeModal: () => {
-        if (s.tour !== null && this.tourList()[s.tour].open) return;
-        if (s.onb && s.onb.step === 'queue') {
-          const rest = s.onb.queue.slice(1);
-          if (rest.length) { this.setState({ onb: { ...s.onb, queue: rest }, modal: null }); setTimeout(() => this.openInteg(rest[0]), 0); }
-          else { this.setState({ onb: null, modal: null }); this.tourGo(0); }
-          return;
-        }
+        if (s.tour !== null && this.tourList()[s.tour].open === s.modal) return this.tourGo(s.tour - 1);
         this.setState({ modal: null });
       }, stop: e => e.stopPropagation(),
       keepInterno: this.keepInterno, releaseProd: this.releaseProd, registerProd: this.registerProd, createOrder: this.createOrder, addMaterial: this.addMaterial,
@@ -1584,7 +1616,13 @@ export default class App extends Component {
         mfChipBg: (s.mf.qtd === '' && s.mf.min === '') ? 'transparent' : (parseFloat(s.mf.qtd) || 0) <= (parseFloat(s.mf.min) || 0) ? 'var(--redBg)' : 'var(--brBg)', mfChipColor: (s.mf.qtd === '' && s.mf.min === '') ? 'var(--ink3)' : (parseFloat(s.mf.qtd) || 0) <= (parseFloat(s.mf.min) || 0) ? 'var(--redFg)' : 'var(--brFg)',
       });
     }
-    [['orderRows', 'pgPedidos', 'pedidos', 5, 'pedidos'], ['matRows', 'pgMat', 'mat', 5, 'itens'], ['prodRows', 'pgProd', 'prod', 5, 'produtos'], ['destRows', 'pgFila', 'fila', 5, 'pedidos'], ['logRows', 'pgLog', 'log', 4, 'lotes']].forEach(([lk, pk, key, size, noun]) => { const p = this.pag(key, r[lk], size, noun); r[lk] = p.items; r[pk] = p.pg; });
+    if (['todos', 'enviados'].includes(s.filter)) r.pgPedidos = tab === 'pedidos' ? history.pg : null;
+    else {
+      const page = this.pag('pedidos', r.orderRows, 5, 'pedidos');
+      r.orderRows = page.items;
+      r.pgPedidos = page.pg;
+    }
+    [['matRows', 'pgMat', 'mat', 5, 'itens'], ['prodRows', 'pgProd', 'prod', 5, 'produtos'], ['destRows', 'pgFila', 'fila', 5, 'pedidos']].forEach(([lk, pk, key, size, noun]) => { const p = this.pag(key, r[lk], size, noun); r[lk] = p.items; r[pk] = p.pg; });
     return r;
   }
 }

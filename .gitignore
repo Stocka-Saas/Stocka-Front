@@ -1,6 +1,8 @@
 node_modules/
 dist/
 dist-vercel/
+playwright-report/
+test-results/
 .vercel
 *.log
 .env

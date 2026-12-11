@@ -22,7 +22,9 @@ if (location.hash || recToken) history.replaceState(null, '', location.pathname)
 async function api(caminho, corpo) {
   let r;
   try {
-    r = await fetch('/api' + caminho, corpo === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    const headers = { 'X-Stocka-State': 'compact' };
+    if (corpo !== undefined) headers['Content-Type'] = 'application/json';
+    r = await fetch('/api' + caminho, { headers, ...(corpo === undefined ? {} : { method: 'POST', body: JSON.stringify(corpo) }) });
   } catch (e) { throw new Error('Sem conexão com o servidor. Tente de novo.'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error([j.erro, j.detalhe].filter(Boolean).join('. ') || 'Algo deu errado. Tente de novo.');
@@ -182,7 +184,7 @@ export default function Conta() {
       let token = null;
       try { token = localStorage.getItem(TOKEN); } catch (e) {}
       if (token && !veioDoGoogle && !recToken) {
-        const r = await fetch('/api/estado', { headers: { Authorization: 'Bearer ' + token } }).catch(() => null);
+        const r = await fetch('/api/estado', { headers: { Authorization: 'Bearer ' + token, 'X-Stocka-State': 'compact' } }).catch(() => null);
         if (r && r.ok) return location.replace('/app');
       }
       ir(querEsqueci ? 'esqueci' : criar ? 'email' : 'entrar');

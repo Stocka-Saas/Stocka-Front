@@ -1,0 +1,34 @@
+.app-load,.app-load-error{--load-bg:#EDEEED;--load-panel:#F7F7F6;--load-block:#E0E1DF;--load-text:#121212;position:fixed;inset:0;overflow:auto;box-sizing:border-box;background:var(--load-bg);color:var(--load-text)}
+html[data-theme=dark] :is(.app-load,.app-load-error){--load-bg:#121213;--load-panel:#1A1A1C;--load-block:#2A2A2D;--load-text:#F1F0EE}
+.app-load-layout,.app-load-layout *{box-sizing:border-box}
+.app-load-layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100dvh}
+.app-load-nav{display:grid;align-content:start;gap:14px;padding:18px 12px;border-right:1px solid var(--load-block)}
+.app-load span{display:block;border-radius:5px;background:var(--load-block)}
+.app-load-nav span{height:32px}
+.app-load-nav span:first-child{width:75%;margin-bottom:10px}
+.app-load-top{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 16px;border-bottom:1px solid var(--load-block)}
+.app-load-top span:first-child{width:130px;height:18px}
+.app-load-top span:last-child{width:105px;height:34px;border-radius:8px}
+.app-load-panels{display:flex;flex-wrap:wrap;gap:10px;padding:16px}
+.app-load-box{padding:16px;min-width:0;border-radius:8px;background:var(--load-panel)}
+.app-load-box > span{width:42%;height:12px}
+.app-load-box > span:nth-child(2){width:30%;height:28px;margin-top:16px}
+.app-load-overview{flex:1 1 300px;min-height:440px;background:#1E2F5E}
+.app-load-overview span{background:rgba(255,255,255,.14)}
+.app-load-details{flex:2.4 1 520px;display:grid;gap:10px;min-width:0}
+.app-load-indicators{display:flex;flex-wrap:wrap;gap:10px}
+.app-load-indicators .app-load-box{flex:1 1 190px;min-height:124px}
+.app-load-chart{display:flex;flex-direction:column;min-height:300px;gap:20px}
+.app-load-bars{display:flex;align-items:flex-end;gap:2%;height:210px}
+.app-load-bars span{flex:1;border-radius:4px 4px 0 0}
+.app-load-error{display:grid;place-content:center;justify-items:center;gap:16px;padding:20px;text-align:center;font-family:'Geist',system-ui,sans-serif}
+.app-load-error h1{margin:0;font-size:20px}
+.app-load-error button{border:0;border-radius:8px;padding:10px 16px;background:#1E2F5E;color:#fff;font:inherit;cursor:pointer}
+@media (761px <= width < 1100px){.app-load-layout{grid-template-columns:68px minmax(0,1fr)}}
+@media (max-width:760px){
+  .app-load-layout{display:block}
+  .app-load-nav{display:none}
+  .app-load-top{height:54px;padding:0 12px}
+  .app-load-panels{padding:10px}
+  .app-load-overview{min-height:280px}
+}

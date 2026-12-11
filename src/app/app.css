@@ -25,6 +25,10 @@ html,body{height:100%;margin:0}
 .sku-pending button,.sku-pending select{min-height:36px;max-width:100%;padding:4px 9px;border-radius:6px;font:inherit}
 .sku-pending button{border:0;background:#1E2F5E;color:#fff;cursor:pointer}
 .sku-pending select{border:1px solid var(--line);background:var(--surf);color:var(--ink)}
+.integration-help,.history-status{font-size:13px;color:var(--ink2);padding:10px 0}
+.integration-help summary{cursor:pointer;font-weight:600}
+.integration-help p{margin:8px 0 0;max-width:60ch}
+.history-status button{font:inherit;color:var(--acct);background:none;border:0;text-decoration:underline;cursor:pointer}
 html[data-theme=dark]{color-scheme:dark;--bg0:#0B0B0C;--bg1:#121213;--line0:#2A2A2D;--chip:#232325;--card:#1A1A1C;--line:#2F2F32;--soft:#2A2A2D;--track:#2C2C2F;--line2:#2A2A2D;--line3:#4A4A4D;--surf:#232326;--ink:#F1F0EE;--ink2:#B9B8B5;--ink3:#8F8E8B;--acct:#9DB4F0;--redBg:#3D1F1F;--redFg:#FF9A94;--orBg:#3B2D14;--orFg:#F2B866;--brBg:#1C2440;--brFg:#B8C7F2;--grBg:#17301F;--grFg:#7FD6A0}
 
 html,body,main{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar,main::-webkit-scrollbar{display:none;width:0;height:0}
@@ -195,7 +199,7 @@ button.row{cursor:pointer}button.row:hover{background:var(--soft)}
   .row-sm{grid-template-columns:1fr!important;gap:6px!important}
   .row-sm > *{text-align:left!important}
   .dest-sm{grid-template-columns:minmax(0,1fr) auto!important;row-gap:6px!important}
-  .tour-card{left:10px!important;right:10px!important;width:auto!important;max-width:none!important;bottom:84px!important;top:auto!important;padding:16px!important}
+  .tour-card{left:10px!important;right:10px!important;width:auto!important;max-width:none!important;bottom:var(--tour-mobile-bottom,84px)!important;top:var(--tour-mobile-top,auto)!important;padding:16px!important}
   .modal-wrap{padding:8px!important;align-items:flex-end!important}
   .modal-wrap > div{max-height:calc(100vh - 16px)!important;padding:18px!important;border-radius:14px 14px 10px 10px!important}
   .toasts{top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;width:auto;max-width:none}

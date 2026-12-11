@@ -4,6 +4,11 @@ import { css } from '../lib/css.js';
 import AceiteTermos from '../conta/AceiteTermos.jsx';
 import PendingSkuOrders from './PendingSkuOrders.jsx';
 
+function HistoryStatus({ status }) {
+  if (!status) return null;
+  return <div className="history-status" role="status">{status.retry ? <>Não foi possível carregar o histórico. <button type="button" onClick={status.retry}>Tentar novamente</button></> : 'Carregando histórico…'}</div>;
+}
+
 export default function AppView({ v }) {
   return (
     <>
@@ -1485,7 +1490,7 @@ export default function AppView({ v }) {
                         </button>
                         <button
                           data-tour="prod-registrar"
-                          onClick={v.openProd}
+                          onClick={v.tourAction('prod-registrar', v.openProd)}
                           style={{
                             flex: '1',
                             border: '0',
@@ -1805,6 +1810,7 @@ export default function AppView({ v }) {
                             </Fragment>
                           ))}
                         </div>
+                        <HistoryStatus status={v.productionHistoryStatus} />
                         {v.pgLog?.show && (
                           <>
                             <div
@@ -2365,11 +2371,7 @@ export default function AppView({ v }) {
                         </div>
                       </>
                     )}
-                    {v.pedidosAntigos && (
-                      <>
-                        <div style={{ fontSize: '12px', color: 'var(--ink3)', marginTop: '10px' }}>{v.pedidosAntigos}</div>
-                      </>
-                    )}
+                    <HistoryStatus status={v.orderHistoryStatus} />
                     {v.pgPedidos?.show && (
                       <>
                         <div
@@ -2493,7 +2495,7 @@ export default function AppView({ v }) {
                         </div>
                         <button
                           data-tour="mat-novo"
-                          onClick={v.openMaterial}
+                          onClick={v.tourAction('mat-novo', v.openMaterial)}
                           style={{
                             border: '0',
                             borderRadius: '6px',
@@ -2830,6 +2832,10 @@ export default function AppView({ v }) {
                       </button>
                     </div>
                     <div style={{ flex: '2.4 1 520px', display: 'flex', flexDirection: 'column', gap: '10px', minWidth: '0' }}>
+                      <details className="integration-help">
+                        <summary>Como conectar uma loja</summary>
+                        <p>Escolha um canal e clique em Conectar. Cada loja tem um guia de autorização. Use o mesmo SKU na loja e no Stocka para vincular os produtos aos pedidos.</p>
+                      </details>
                       <PendingSkuOrders stores={v.pendingStores} products={v.skuProducts} onLink={v.linkPendingSku} onRetry={v.syncNow} />
                       <div
                         data-tour="int-canais"
@@ -3249,7 +3255,7 @@ export default function AppView({ v }) {
                             <>
                               <button
                                 data-tour="prod-novo"
-                                onClick={v.openNovoProduto}
+                                onClick={v.tourAction('prod-novo', v.openNovoProduto)}
                                 style={{
                                   border: '0',
                                   borderRadius: '6px',
@@ -3608,6 +3614,7 @@ export default function AppView({ v }) {
                     type="number"
                     min="1"
                     value={v.pf?.qtd ?? ''}
+                    aria-label="Quantidade produzida"
                     onChange={v.setPf?.qtd}
                     style={{
                       width: '100%',
@@ -3762,7 +3769,8 @@ export default function AppView({ v }) {
                   Cancelar
                 </button>
                 <button
-                  onClick={v.registerProd}
+                  data-tour="prod-confirmar"
+                  onClick={v.tourAction('prod-confirmar', v.registerProd)}
                   style={{
                     border: '0',
                     borderRadius: '6px',
@@ -4264,6 +4272,7 @@ export default function AppView({ v }) {
                       min="0"
                       step="0.01"
                       value={v.mf?.custo ?? ''}
+                      aria-label="Custo da matéria-prima"
                       onChange={v.setMf?.custo}
                       placeholder="0,00"
                       style={{
@@ -4301,6 +4310,7 @@ export default function AppView({ v }) {
                       type="number"
                       min="0"
                       value={v.mf?.qtd ?? ''}
+                      aria-label="Estoque atual"
                       onChange={v.setMf?.qtd}
                       placeholder="0"
                       style={{
@@ -4338,6 +4348,7 @@ export default function AppView({ v }) {
                       type="number"
                       min="0"
                       value={v.mf?.min ?? ''}
+                      aria-label="Estoque mínimo"
                       onChange={v.setMf?.min}
                       placeholder="0"
                       style={{
@@ -4436,7 +4447,8 @@ export default function AppView({ v }) {
                   Cancelar
                 </button>
                 <button
-                  onClick={v.addMaterial}
+                  data-tour="mat-salvar"
+                  onClick={v.tourAction('mat-salvar', v.addMaterial)}
                   style={{
                     border: '0',
                     borderRadius: '6px',
@@ -4765,8 +4777,8 @@ export default function AppView({ v }) {
                       style={{ padding: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '14px' }}
                     >
                       <div style={{ gridColumn: '1/-1' }}>
-                        <div className="fl-lbl">Nome</div>
-                        <input className="fl" value={v.ctF?.nome ?? ''} onChange={v.setCt?.nome} />
+                        <label className="fl-lbl" htmlFor="perfil-nome">Nome</label>
+                        <input id="perfil-nome" className="fl" value={v.ctF?.nome ?? ''} onChange={v.setCt?.nome} />
                       </div>
                       <div>
                         <div className="fl-lbl" style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -6087,6 +6099,7 @@ export default function AppView({ v }) {
                     min="0"
                     step="0.01"
                     value={v.prf?.preco ?? ''}
+                    aria-label="Preço de venda"
                     onChange={v.setPrfPreco}
                     style={{
                       width: '100%',
@@ -6219,6 +6232,7 @@ export default function AppView({ v }) {
                           step="0.01"
                           value={r?.val ?? ''}
                           onChange={r?.onChange}
+                          aria-label={`Quantidade de ${r?.nome} por unidade`}
                           placeholder="0"
                           style={{
                             width: '72px',
@@ -6330,7 +6344,8 @@ export default function AppView({ v }) {
                   Cancelar
                 </button>
                 <button
-                  onClick={v.saveProduto}
+                  data-tour="prod-salvar"
+                  onClick={v.tourAction('prod-salvar', v.saveProduto)}
                   style={{
                     border: '0',
                     borderRadius: '6px',
@@ -7002,7 +7017,6 @@ export default function AppView({ v }) {
               {v.cfNew && (
                 <>
                   <div
-                    data-tour="cf-tabs"
                     style={{
                       display: 'flex',
                       gap: '4px',
@@ -7015,6 +7029,7 @@ export default function AppView({ v }) {
                     {(v.cfTabs || []).map((a, $index) => (
                       <Fragment key={$index}>
                         <button
+                          data-tour={`cf-${a?.id ?? ''}`}
                           onClick={a?.onClick}
                           style={{
                             flex: '1',
@@ -7839,295 +7854,13 @@ export default function AppView({ v }) {
           </div>
         </>
       )}
-      {v.showOnb && (
-        <>
-          <div
-            style={{
-              position: 'fixed',
-              inset: '0',
-              background: 'rgba(18,18,18,.5)',
-              backdropFilter: 'blur(3px)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '20px',
-              zIndex: '68',
-              overflow: 'auto',
-            }}
-          >
-            <div
-              style={{
-                background: 'var(--card)',
-                borderRadius: '14px',
-                boxShadow: '0 24px 60px rgba(18,18,18,.25)',
-                width: '100%',
-                maxWidth: '640px',
-                maxHeight: 'calc(100vh - 40px)',
-                overflow: 'auto',
-                padding: '26px',
-                animation: 'min .2s ease-out',
-              }}
-            >
-              <div style={{ fontSize: '12px', color: 'var(--ink3)' }}>{v.onb?.passo}</div>
-              <div style={{ fontSize: '22px', letterSpacing: '-0.02em', marginTop: '6px', lineHeight: '1.15' }}>{v.onb?.title}</div>
-              <div style={{ fontSize: '13px', color: 'var(--ink2)', marginTop: '6px', lineHeight: '1.5' }}>{v.onb?.sub}</div>
-              {v.onbSeg && (
-                <>
-                  <div
-                    style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: '10px', marginTop: '18px' }}
-                  >
-                    {(v.obSegCards || []).map((c, $index) => (
-                      <Fragment key={$index}>
-                        <button
-                          onClick={c?.onClick}
-                          style={{
-                            position: 'relative',
-                            textAlign: 'left',
-                            cursor: 'pointer',
-                            background: 'var(--surf)',
-                            border: `${c?.bw ?? ''}px solid ${c?.border ?? ''}`,
-                            borderRadius: '10px',
-                            padding: `${c?.pad ?? ''}px`,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '16px',
-                            color: 'var(--ink)',
-                          }}
-                        >
-                          <span
-                            style={{
-                              position: 'absolute',
-                              top: '10px',
-                              right: '10px',
-                              width: '20px',
-                              height: '20px',
-                              borderRadius: '50%',
-                              background: '#1E2F5E',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              opacity: c?.checkOp,
-                            }}
-                          >
-                            <svg
-                              width="11"
-                              height="11"
-                              viewBox="0 0 24 24"
-                              style={{ fill: 'none', stroke: '#fff', strokeWidth: '3.5', strokeLinecap: 'round', strokeLinejoin: 'round' }}
-                            >
-                              <path d="M5 12.5l4.5 4.5L19 7" />
-                            </svg>
-                          </span>
-                          <div
-                            style={{
-                              width: '36px',
-                              height: '36px',
-                              borderRadius: '8px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: '12px',
-                              fontWeight: '600',
-                              background: c?.tileBg,
-                              color: c?.tileColor,
-                            }}
-                          >
-                            {c?.ini}
-                          </div>
-                          <div>
-                            <div style={{ fontSize: '14px', color: c?.color }}>{c?.nome}</div>
-                            <div style={{ fontSize: '11px', color: 'var(--ink3)', marginTop: '3px', lineHeight: '1.35' }}>{c?.sub}</div>
-                          </div>
-                        </button>
-                      </Fragment>
-                    ))}
-                  </div>
-                </>
-              )}
-              {v.onbConn && (
-                <>
-                  <div
-                    style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: '10px', marginTop: '18px' }}
-                  >
-                    {(v.obConnCards || []).map((c, $index) => (
-                      <Fragment key={$index}>
-                        <button
-                          onClick={c?.onClick}
-                          style={{
-                            position: 'relative',
-                            textAlign: 'left',
-                            cursor: 'pointer',
-                            background: 'var(--surf)',
-                            border: `${c?.bw ?? ''}px solid ${c?.border ?? ''}`,
-                            borderRadius: '10px',
-                            padding: `${c?.pad ?? ''}px`,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '16px',
-                            color: 'var(--ink)',
-                          }}
-                        >
-                          <span
-                            style={{
-                              position: 'absolute',
-                              top: '10px',
-                              right: '10px',
-                              width: '20px',
-                              height: '20px',
-                              borderRadius: '50%',
-                              background: '#1E2F5E',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              opacity: c?.checkOp,
-                            }}
-                          >
-                            <svg
-                              width="11"
-                              height="11"
-                              viewBox="0 0 24 24"
-                              style={{ fill: 'none', stroke: '#fff', strokeWidth: '3.5', strokeLinecap: 'round', strokeLinejoin: 'round' }}
-                            >
-                              <path d="M5 12.5l4.5 4.5L19 7" />
-                            </svg>
-                          </span>
-                          <div
-                            style={{
-                              width: '36px',
-                              height: '36px',
-                              borderRadius: '8px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: '12px',
-                              fontWeight: '600',
-                              background: c?.tileBg,
-                              color: c?.tileColor,
-                            }}
-                          >
-                            {c?.ini}
-                          </div>
-                          <div>
-                            <div style={{ fontSize: '14px', color: c?.color }}>{c?.nome}</div>
-                            <div style={{ fontSize: '11px', color: 'var(--ink3)', marginTop: '3px', lineHeight: '1.35' }}>{c?.sub}</div>
-                          </div>
-                        </button>
-                      </Fragment>
-                    ))}
-                  </div>
-                </>
-              )}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px', marginTop: '22px' }}>
-                <button
-                  onClick={v.onbSkip}
-                  style={{
-                    marginRight: 'auto',
-                    border: '0',
-                    background: 'transparent',
-                    cursor: 'pointer',
-                    fontSize: '13px',
-                    color: 'var(--ink3)',
-                    padding: '8px 0',
-                  }}
-                >
-                  {v.onb?.skip}
-                </button>
-                {v.onbConn && (
-                  <>
-                    <button
-                      onClick={v.onbBack}
-                      style={{
-                        border: '1px solid var(--line)',
-                        borderRadius: '6px',
-                        padding: '12px 18px',
-                        fontSize: '14px',
-                        cursor: 'pointer',
-                        background: 'var(--surf)',
-                        color: 'var(--ink)',
-                      }}
-                    >
-                      Voltar
-                    </button>
-                  </>
-                )}
-                <button
-                  onClick={v.onbNext}
-                  style={{
-                    border: '0',
-                    borderRadius: '6px',
-                    padding: '12px 20px',
-                    fontSize: '14px',
-                    cursor: 'pointer',
-                    background: '#1E2F5E',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    style={{ fill: 'none', stroke: '#fff', strokeWidth: '3', strokeLinecap: 'round', strokeLinejoin: 'round' }}
-                  >
-                    <path d="M5 12.5l4.5 4.5L19 7" />
-                  </svg>
-                  {v.onb?.next}
-                </button>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
-      {v.tourRingOn && (
-        <>
-          <div
-            style={{
-              position: 'fixed',
-              left: `${v.ring?.l ?? ''}px`,
-              top: `${v.ring?.t ?? ''}px`,
-              width: `${v.ring?.w ?? ''}px`,
-              height: `${v.ring?.h ?? ''}px`,
-              borderRadius: '10px',
-              border: '2px solid #fff',
-              boxShadow: '0 0 0 4px #1E2F5E,0 0 0 9999px rgba(18,18,18,.5)',
-              pointerEvents: 'none',
-              zIndex: '61',
-              transition: 'all .25s',
-            }}
-          />
-          <div
-            style={{
-              position: 'fixed',
-              left: `${v.ring?.bl ?? ''}px`,
-              top: `${v.ring?.bt ?? ''}px`,
-              zIndex: '63',
-              pointerEvents: 'none',
-              background: '#fff',
-              color: '#1E2F5E',
-              fontSize: '12px',
-              padding: '6px 10px',
-              borderRadius: '6px',
-              boxShadow: '0 6px 20px rgba(18,18,18,.25)',
-              whiteSpace: 'nowrap',
-              transition: 'all .25s',
-            }}
-          >
-            {v.ring?.arrow} {v.ring?.hint}
-          </div>
-        </>
-      )}
       {v.showTour && (
         <>
           <div
             className="tour-card"
             style={{
               position: 'fixed',
-              left: v.tourPos?.left,
-              right: v.tourPos?.right,
-              top: v.tourPos?.top,
-              bottom: v.tourPos?.bottom,
+              ...v.tourPos,
               width: '380px',
               maxWidth: 'calc(100vw - 40px)',
               background: '#1E2F5E',
@@ -8185,7 +7918,7 @@ export default function AppView({ v }) {
                   </button>
                 </>
               )}
-              <button
+              {!v.tour?.needsAction && <button
                 onClick={v.tourNext}
                 style={{
                   border: '0',
@@ -8198,7 +7931,7 @@ export default function AppView({ v }) {
                 }}
               >
                 {v.tour?.nextLabel}
-              </button>
+              </button>}
             </div>
           </div>
         </>

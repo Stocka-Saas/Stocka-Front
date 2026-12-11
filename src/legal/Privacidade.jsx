@@ -33,7 +33,7 @@ export default function Privacidade() {
           </p>
           <h2>Com quem compartilhamos</h2>
           <p>
-            Só com quem é necessário para o sistema funcionar: Supabase (banco de dados), Fly.io e Vercel (hospedagem), Resend (e-mails),
+            Só com quem é necessário para o sistema funcionar: Supabase (banco de dados), Render e Vercel (hospedagem), Resend (e-mails),
             AbacatePay (pagamentos), Google (login, se você escolher) e as lojas que você conectar. As páginas também carregam fontes do
             Google, que recebem o endereço de rede do seu navegador. Alguns desses serviços podem processar dados fora do Brasil.
           </p>

@@ -16,6 +16,17 @@ npm run dev
 
 Abra http://localhost:5173. O Vite encaminha as chamadas da API para `http://127.0.0.1:3333`. Use a variável `BACKEND_URL` para apontar para outro servidor.
 
+## Testes no navegador
+
+Instale as dependências dos dois repositórios com `npm ci`. O Playwright procura o backend na pasta irmã `../stocka-backend`. Se o checkout estiver em outro lugar, defina `STOCKA_E2E_BACKEND_DIR` com o caminho até ele.
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+O teste sobe o Vite e uma API local com banco em memória. O cadastro usa o código de desenvolvimento e os testes não enviam e-mails nem alteram os dados de produção.
+
 ## Publicar
 
 - Pelo backend, rode `npm run build` e aponte `FRONTEND_DIR` para `dist/` se estiver usando outro diretório de deploy.
